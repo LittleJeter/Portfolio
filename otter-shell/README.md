@@ -29,7 +29,8 @@ validated-syntax **starting point** to confirm and tune against real log sources
 > touches live telemetry.
 >
 > **Source:** [github.com/LittleJeter/otter-shell](https://github.com/LittleJeter/otter-shell) —
-> including the [security audit](https://github.com/LittleJeter/otter-shell/blob/main/docs/security-audit.md)
+> including the post-build [AppSec & proxy audit](https://github.com/LittleJeter/otter-shell/blob/main/SECURITY_AUDIT.md),
+> the [frontend security audit](https://github.com/LittleJeter/otter-shell/blob/main/docs/security-audit.md),
 > and the [feature audit](https://github.com/LittleJeter/otter-shell/blob/main/docs/feature-audit.md),
 > which record what was found, what was fixed, and what is knowingly left open.
 
@@ -175,8 +176,9 @@ is deterministic, as are the hunt library, the coverage map and the KEV scan.
 
 ## How it was verified
 
-**50 tests** over the pure logic, plus browser-level verification of the things a unit test cannot
-see. The suite is weighted toward the claims that would embarrass the tool if they were wrong:
+**54 frontend tests (Vitest) and 6 backend proxy AppSec tests (`pytest`)**, plus browser-level
+verification of the things a unit test cannot see. The suite is weighted toward the claims that
+would embarrass the tool if they were wrong:
 
 - **The linter must stay quiet.** It asserts **zero** warnings across all 126 curated queries
   (18 hunts × 7 platforms). A linter false positive, or a malformed query, fails the build — because
@@ -200,15 +202,23 @@ see. The suite is weighted toward the claims that would embarrass the tool if th
   768 px across all four tabs.
 - **Accessibility, asserted in the DOM.** A real tablist with arrow-key navigation, a radiogroup for
   the platform picker, and **zero** buttons without an accessible name.
+- **Hardened optional AI proxy (`migration/proxy_starter.py`).** Supports Google Gemini
+  (`gemini-2.5-flash`) and Anthropic Claude behind constant-time `X-Proxy-Token` authentication
+  (`401`), a server-pinned system prompt that rejects client `system` overrides (`400`), a `32 KB`
+  payload cap (`413`), per-IP rate limiting (`429`), dotfile `404` blocking, and production `/docs`
+  disablement — while keeping AI completely disabled by default in static builds.
 
 ---
 
 ## Built with
 
-React 18 and Vite 8, no UI framework — the interface is hand-rolled CSS. Vitest for the suite.
-A strict CSP (`default-src 'none'`, `script-src 'self'`, no inline script) is generated from a
-single source of truth that feeds both the build-time meta tag and the deploy headers, so the two
-cannot drift. The only host the app contacts unprompted is the CISA KEV feed.
+React 18 and Vite 8, no UI framework — the interface is hand-rolled CSS (using system monospace and
+sans stacks rather than Google Fonts, so startup leaks zero visitor IPs to third-party font CDNs).
+Vitest and `pytest` for the test suites.
+A strict CSP (`default-src 'none'`, `script-src 'self'`, no inline script, no external `font-src`)
+is generated from a single source of truth that feeds both the build-time meta tag and the deploy
+headers (`netlify.toml`, `vercel.json`), so the two cannot drift. The only host the static app
+contacts unprompted is the CISA KEV feed.
 
 <sub>**About these screenshots.** Captures of the built app, not mockups. The enterprise profile,
 the hunt library, the findings and the tuning notes are the shipped demo content — an illustrative

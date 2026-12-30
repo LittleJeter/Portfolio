@@ -37,7 +37,7 @@ in code, and most of the test suite exists to prove they hold when someone tries
 | **Clicks land on coaching, not capture** | The landing page is built from the lure's own red flags. Credential capture is hard-wired off and not caller-settable; the page contains no form, input, script or iframe, so there is nothing submittable even if the flag were flipped later. |
 | **Nothing without authorization** | A recorded programme, named approver and consent attestation are required before generation or push, and are stamped into the artifacts. |
 | **Real attacker infrastructure is defanged before storage** | Reported mail is neutralised *before* the write, then re-read to prove it. Content that can't be neutralised is refused, never stored. |
-| **The model is never trusted** | Generation runs behind a server-pinned training-only prompt with a model allowlist and token cap. Output is re-validated: a lure containing a live URL is rejected, not returned. |
+| **The model is never trusted** | Generation runs behind a server-pinned training-only prompt (`GUARD_SYSTEM`) supporting Google Gemini (`gemini-2.5-flash`) and Anthropic Claude with a model allowlist and token cap (plus a curated, clearly badged `SAMPLE` offline mode when no API key is configured). Output is re-validated: a lure containing a live URL or unauthorized brand is rejected, not returned. |
 
 ---
 
@@ -109,8 +109,8 @@ the defanged link only when arming a template, at the send boundary.
 
 ## How it was verified
 
-The test suite is weighted toward the boundary rather than the happy path — **234 API tests, 7
-shared-logic tests**, plus live probes against a running instance:
+The test suite is weighted toward the boundary rather than the happy path — **247 API tests (`pytest`)
+and 7 shared-logic tests**, plus live probes against a running instance:
 
 - **The authorization gate** — cross-tenant access, consent bypass, expired authorization,
   unauthorised brand impersonation, body-size cap, rate limiting, production fail-closed config.
@@ -130,8 +130,13 @@ shared-logic tests**, plus live probes against a running instance:
 A security pass over the newly written code found and fixed spreadsheet formula injection in the
 audit CSV export, stack exhaustion in the credential guard, unbounded campaign-id enumeration, a
 CORS gap that made token revocation unreachable from the browser, non-atomic idempotency, compiled
-JavaScript shadowing its own source, and a public API map in production. Dependency advisories:
-zero, blocking in CI.
+JavaScript shadowing its own source, and a public API map in production. A follow-up post-build
+AppSec audit closed an **upstream-failure fallback brand-impersonation bypass** (where an errored
+live model call fell back to `pick_sample()` without re-running `detect_unauthorized_brand()`),
+changed `DEV_AUTH` to default `False` (refusing `DEV_AUTH` outside local/dev/test and requiring
+`AUTH_AUDIENCE` in production), added dotfile/traversal `404` blocking in middleware, and verified
+the multi-provider Gemini `2.5 Flash` adapter against the same `_validate()` no-live-URL gate.
+Dependency advisories: zero, blocking in CI.
 
 ---
 

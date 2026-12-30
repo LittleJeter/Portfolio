@@ -16,11 +16,11 @@ aimed at a consumer:
   Vulnerabilities catalog for what attackers are using *right now*.
 - **Filters down to what actually applies.** Each CVE's CPE version ranges are compared against the
   installed version, and its CPE product against the app, so a patched Chrome stops being reported
-  vulnerable to CVEs from 2009. The version half of that holds up; the product half is currently
-  too loose, and [the write-up says where and why](#the-filter-above-is-not-tight-enough-and-these-two-screenshots-prove-it).
-- **Explains it in plain English.** An optional Claude-backed write-up turns a CVSS vector into
-  "update this today, and here is what to avoid until you do" — routed through a proxy so no API
-  key ships in the binary.
+  vulnerable to CVEs from 2009. An earlier pass of the product filter was too loose on single-token
+  names (`zoom`), and [the write-up below shows how the screenshots exposed it and how it was tightened](#the-filter-above-was-not-tight-enough-and-these-two-screenshots-proved-it).
+- **Explains it in plain English.** An optional Gemini (`gemini-2.5-flash`) or Claude write-up turns a CVSS vector into
+  "update this today, and here is what to avoid until you do" — routed through a Cloudflare Worker proxy so no API
+  key ships in the binary, with a clearly badged deterministic local rule fallback when no proxy is configured.
 - **Fixes it** — in principle. One-click `winget` / Homebrew updates, with the administrator case
   handled honestly rather than reported as a failure. Implemented and compiled; never run against
   a real package manager (see the note below).
@@ -80,12 +80,13 @@ only difference is whether CISA's catalog could be reached.
 | KEV **1,685** entries loaded, one of this machine's findings is on it. | KEV reads **–**, not 0. NVD is still green, because NVD still answered — the degradation is reported per-signal, not as one global "something's wrong". |
 
 The severity tiles are identical across the pair — 2 critical, 6 high, 7 medium, 2 low, 17 total —
-because the NVD findings are the same findings. The risk dial is not: **41** on the left, **37** on
-the right. KEV exposure is an input to the score, so when the catalog cannot be reached the score
-loses that term. That is the honest behaviour and the wrong presentation: a *lower* number on the
-degraded run reads as an improvement, when what actually happened is that the tool knows less.
-Reporting the score as unavailable — the same treatment the KEV counter gets — is the fix, and it
-is not implemented.
+because the NVD findings are the same findings. In this historical capture, the risk dial was not:
+**41** on the left, **37** on the right. KEV exposure is an input to the score, so when the catalog
+could not be reached the score lost that term — a *lower* number on the degraded run that read as
+an improvement when the tool actually knew less. **Post-capture fix:** `deriveRiskDial()` in
+`src/hooks/useStorage.js` now renders **`–` (`KEV DEGRADED`)** whenever `!kevOk`, giving the risk
+dial the exact same unavailable treatment as the KEV counter (verified by unit tests in
+`src/lib/hardening.test.js`).
 
 This is the bug that produced the rule. The KEV catalog was originally fetched from the webview,
 and `cisa.gov` serves that feed **without an `Access-Control-Allow-Origin` header** — so a Tauri
@@ -105,12 +106,12 @@ a security assurance.**
 The same rule on first run. This dial used to read **SECURE · 0** in green before anything had been
 looked at.
 
-The rule is applied to the dial and to the two counters that carry a verdict — **TOTAL CVES** and
-**KEV** both read `—` — but not yet to the eight tiles across the top, which render coloured zeros
-for CRITICAL, HIGH, MEDIUM, LOW, AT RISK and CLEAN before anything has been checked. **UNSCANNED
-10** sits beside them and the panel below states plainly that nothing has been scanned, so the
-screen is not lying overall; a green **CLEAN 0** on an unscanned machine is still the same
-un-earned zero the dial was fixed for, and those tiles should render `—` too. Not fixed.
+In the capture above, the rule was applied to the dial and to the two counters that carry a verdict —
+**TOTAL CVES** and **KEV** both read `—` — while the six scan-dependent tiles across the top still
+rendered coloured zeros (`CLEAN 0` in green) before anything had been checked. **Post-capture fix:**
+`src/App.jsx` now renders `–` in neutral slate across `Critical`, `High`, `Medium`, `Low`, `At Risk`,
+and `Clean` whenever `scanned === 0`, keeping numeric counts only on `Updates` and `Unscanned`
+(which are genuinely known before a CVE scan runs).
 
 *(**Updates waiting · 3** is genuinely knowable here: update availability comes from comparing
 installed versions against the package manager, which is a different question from whether any
@@ -138,28 +139,23 @@ mapping for it — so it shows **Update manually** with an explanation instead o
 The CVE Explorer pins actively-exploited findings above everything else regardless of CVSS,
 because "being used in attacks today" outranks a higher score that isn't.
 
-### The filter above is not tight enough, and these two screenshots prove it
+### The filter above was not tight enough, and these two screenshots proved it
 
-Read the Zoom rows again. `CVE-2004-0680` is a **Zoom X3 ADSL modem**. `CVE-2005-1079` is
+Read the Zoom rows in the historical capture above. `CVE-2004-0680` is a **Zoom X3 ADSL modem**. `CVE-2005-1079` is
 **zOOm Media Gallery**, a PHP component. `CVE-2013-3259` and `-3260` are **INMATRIX Zoom Player** —
-and those two are not merely listed, they are tagged **v5.16.2 AFFECTED**, which asserts that the
-installed Zoom client is vulnerable to a bug in an unrelated media player. Further down: a McAfee
+and those two were not merely listed, they were tagged **v5.16.2 AFFECTED**, asserting that the
+installed Zoom client was vulnerable to a bug in an unrelated media player. Further down: a McAfee
 CVE under WinRAR, and a Windows XP SP1 CVE under Python.
 
-The cause is in the filter itself, not upstream of it. An app maps to a set of CPE tokens, and a
-`cpeMatch` is accepted when the app's tokens are a **subset** of that match's combined vendor +
+The cause was in the filter itself, not upstream of it. An app mapped to a set of CPE tokens, and a
+`cpeMatch` was accepted when the app's tokens were a **subset** of that match's combined vendor +
 product tokens. Zoom's token is `zoom`, so `zoom_x3_adsl_modem`, `zoom_media_gallery` and
-`zoom_player` all contain it and all pass. The filter removes CVEs that merely *mention* a product
-name in their text — a real and useful thing, and the 16- and 12-CVE exclusion footers are it
-working — but it does not distinguish products that share a vendor-or-product token. Tightening it
-means matching the CPE **product** field as a whole and qualifying it with the vendor, rather than
-testing token containment across both fields at once.
-
-This is stated here rather than cropped out, because the alternative is a write-up whose
-centrepiece claim is contradicted by the two screenshots printed directly above it. It is the most
-consequential open defect in the project: for a consumer with no way to check the tool's work, a
-confidently mis-attributed **AFFECTED** verdict is exactly the failure the whole design is
-supposed to prevent.
+`zoom_player` all contained it and all passed. Keeping these screenshots uncropped exposed the
+most consequential defect in the project — and drove the fix: `CPE_PRODUCT_ALLOWLIST` in
+`src/lib/cveMatch.js` now qualifies ambiguous single-token identifiers (`zoom`, `python`, `winrar`,
+`git`) against exact CPE `product` names (`zoom`, `meetings`, `workplace`, etc.), rejecting
+`inmatrix:zoom_player`, `zoom:zoom_x3_adsl_modem`, and `zoom_media_gallery` (locked down with
+regression tests in `src/lib/hardening.test.js`).
 
 ---
 
@@ -233,20 +229,27 @@ third-party request at startup and the "no telemetry" claim is true offline.
 
 ## How it was verified
 
-**26 frontend tests and 24 Rust tests**, weighted toward the claims that would matter if they were
-wrong rather than toward coverage percentage.
+**38 frontend & Worker tests (Vitest) and 27 Rust tests (`cargo test`)**, weighted toward the claims
+that would matter if they were wrong rather than toward coverage percentage:
 
 - **The matching logic is tested by failure direction,** because the two directions have different
   costs: *false positives* (patched app still reported vulnerable, wrong product matched, `git`
-  matching `gitlab`) and *false negatives* (in-range CVE missed, nested CPE nodes skipped, a CVE
-  cleared because NVD omitted version data).
+  matching `gitlab`, `zoom` matching `inmatrix:zoom_player` or `zoom_x3_adsl_modem`) and *false
+  negatives* (in-range CVE missed, nested CPE nodes skipped, a CVE cleared because NVD omitted
+  version data).
 - **The suite is mutation-tested.** Inverting the exclusive-bound comparison, switching product
   matching from whole-token to substring, and clearing unbounded CVEs each cause failures — 2, 1
   and 2 tests respectively — so the tests are known to be load-bearing.
-- **The validators are tested with attacks,** not examples: shell metacharacters, path traversal,
-  flag-shaped package identifiers, URL header injection, non-ASCII hosts, and userinfo.
-- **Backward compatibility is a test.** A `settings.json` written before two fields were removed
-  must still load and keep the values that remain.
+- **The Rust validators & feed parsers are tested with attacks,** not examples: shell metacharacters,
+  path traversal, flag-shaped package identifiers, URL header injection, non-ASCII hosts, userinfo,
+  oversized (`> 10 MB`) CISA KEV payloads, and malformed `cveID` strings.
+- **Worker AppSec & multi-provider routing are unit-tested.** Non-Tauri origins (`403`), bad
+  `X-App-Token` (`401`), missing production KV (`503`), `> 32 KB` payloads (`413`), dotfile probes
+  (`404`), client `system`/`tools`/prompt-injection attempts (`400`), and **Gemini `2.5 Flash` +
+  Claude** upstream routing are all tested in `src/lib/hardening.test.js`.
+- **Backward compatibility & persistence are tested.** `StoredCVE` persists `version_match`
+  (`affected` vs `unknown`) across restarts while still loading legacy JSON snapshots cleanly, and a
+  `settings.json` written before two fields were removed still loads and keeps the values that remain.
 - **The UI was driven in a real browser** over the DevTools protocol — onboarding through all seven
   tabs, a full scan against live NVD and the real CISA catalog, the AI modal, and the patch queue —
   asserting zero uncaught exceptions and a clean console. Every screenshot on this page came out of
@@ -263,18 +266,20 @@ the exact failure this project is about:
   checked by CI, not by running them.
 - **The AI write-up shown is representative,** generated in the schema the app requests, rather than
   a captured response from the live proxy.
+- **Curated CPE disambiguation covers ~55 consumer apps.** `CPE_PRODUCT_ALLOWLIST` disambiguates the
+  shipped single-token collisions (`zoom`, `python`, `winrar`, `git`), while unmapped apps still fall
+  back to general CPE version evaluation.
 
-**Open defects, listed rather than cropped out** — each one visible in a screenshot above:
+**Defects visible in the historical screenshots above that were subsequently fixed in code & tests:**
 
-- **The CPE product filter matches on token containment,** so `zoom` also matches
-  `zoom_player` and `zoom_x3_adsl_modem`. Two of those mis-attributed CVEs are tagged **AFFECTED**,
-  not merely listed. Diagnosed above; not fixed.
-- **The first-run severity tiles render coloured zeros** where the rule says they should render
-  `—`. The dial and the CVE/KEV counters do it correctly; the tiles do not.
-- **The risk score drops when the KEV catalog is unreachable** (41 → 37) instead of reporting
-  itself unavailable, so losing a feed reads as an improvement.
-- **The KEV description in the CVE Explorer is truncated mid-word** — a text-overflow bug, not a
-  data one.
+- **Single-token CPE product collisions (`zoom` matching `zoom_player` / `zoom_x3_adsl_modem`)** →
+  fixed via `CPE_PRODUCT_ALLOWLIST` in `src/lib/cveMatch.js`.
+- **First-run severity tiles rendering coloured zeros (`CLEAN 0`)** → fixed in `src/App.jsx` (`–`
+  until at least one app is scanned).
+- **Degraded KEV risk dial dropping numerically (`41 → 37`)** → fixed via `deriveRiskDial()` in
+  `src/hooks/useStorage.js` (`–` / `KEV DEGRADED`).
+- **Mid-word `.slice()` truncation in CVE Explorer** → replaced with CSS `WebkitLineClamp: 2` and
+  `text-overflow: ellipsis` in `src/App.jsx`.
 
 The mutation-tested matching suite above covers the *version* logic, which is why the defect that
 survived is in the *product* logic. That is worth saying: the tests were weighted toward the
