@@ -1,5 +1,7 @@
 # Turnstile
 
+[![CI](https://github.com/LittleJeter/turnstile/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/turnstile/actions/workflows/ci.yml)
+
 **A cloud identity threat-detection console — it normalizes Okta System Logs and AWS CloudTrail into OCSF, correlates multi-stage federated session takeovers across both sources, maps IAM blast radius via BFS, and logs reversible dry-run containment onto each incident.**
 
 Every federated cloud compromise crosses an identity boundary: an attacker phishes or push-bombs the human in Okta, mints a SAML or OIDC assertion, and lands inside an AWS STS role that holds the real permissions. Looking at Okta alone misses what the session touched; looking at CloudTrail alone misses how a valid federated token was obtained. Turnstile watches both sides of that crossing together:

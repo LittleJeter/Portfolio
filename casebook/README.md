@@ -1,5 +1,7 @@
 # Casebook
 
+[![CI](https://github.com/LittleJeter/casebook/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/casebook/actions/workflows/ci.yml)
+
 **A guided phishing, Sysmon process-tree, and DFIR case workbench for Security Analysts — it dissects raw RFC 5322 `.eml` messages, reconstructs parent-child endpoint execution trees with deterministic PowerShell de-obfuscation, scores C2 beacon jitter and DNS entropy, enriches IP ownership, and exports SHA-256 chain-of-custody post-mortems and STIX 2.1 bundles.**
 
 During a phishing investigation, Tier 1 and Tier 2 analysts normally bounce across an email gateway, an EDR process tree, a Base64 decoder tab, a WHOIS lookup, and a ticket scratchpad — manually defanging URLs and hoping nothing live gets clicked. Casebook turns that workflow into a 4-step guided investigation desk (`1. Check the Email → 2. Computer Activity → 3. Network & Safe IOCs → 4. Respond & Sign Off`):

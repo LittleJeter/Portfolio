@@ -1,5 +1,7 @@
 # PatchGuard Pro
 
+[![CI](https://github.com/LittleJeter/PatchGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/PatchGuard/actions/workflows/ci.yml)
+
 **A desktop vulnerability scanner written for people who don't know what a CVE is — it inventories
 the software actually installed on a machine, checks each app against NIST NVD and CISA's
 actively-exploited catalog, explains the risk in plain English, and patches it in one click.**

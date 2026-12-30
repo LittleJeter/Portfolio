@@ -6,7 +6,22 @@
 
 AI coding assistants are great at building features that *work* and terrible at asking how someone will *abuse* them. Unless you explicitly threat-model and write negative tests against AI-generated code, it almost always trusts whatever username is in the JSON body, accepts `-1` or `99,999,999` as valid numbers, reads entire file uploads into RAM before checking their size, and interpolates untrusted strings straight into shell commands.
 
-After building five full-stack security consoles with AI assistance (**Turnstile**, **Faultline**, **Hourglass**, **Casebook**, and **Sieve**) and reviewing my three earlier security projects (**Otter Shell**, **Decoy**, and **PatchGuard Pro**), I stopped adding features and audited every codebase like untrusted vendor software — codifying that audit into a reusable post-build AppSec workflow (`scan_appsec_smells.py` + negative regression harnesses) applied across all eight repositories (**545 total passing tests**: `166` `pytest` across the five FastAPI consoles + `60` in Otter Shell + `254` in Decoy + `65` in PatchGuard Pro). Every vulnerability below was a **real gap or post-build catch**, fixed in code and locked down with automated exploit-regression tests.
+After building five full-stack security consoles with AI assistance (**Turnstile**, **Faultline**, **Hourglass**, **Casebook**, and **Sieve**) and reviewing my three earlier security projects (**Otter Shell**, **Decoy**, and **PatchGuard Pro**), I stopped adding features and audited every codebase like untrusted vendor software — codifying that audit into a reusable post-build AppSec workflow (`scan_appsec_smells.py` + negative regression harnesses) enforced via GitHub Actions CI (`.github/workflows/ci.yml`).
+
+- **Publicly verifiable CI test total (`7` open-source repositories): `291` tests** — `166` `pytest` across the five FastAPI + React consoles (`34` Turnstile + `33` Faultline + `35` Hourglass + `37` Casebook + `27` Sieve), `60` in Otter Shell (`54` Vitest + `6` proxy `pytest`), and `65` in PatchGuard Pro (`38` Vitest + `27` Rust `cargo test`).
+- **Private repository test total (`Decoy`, kept private by design): `254` tests** — `247` FastAPI `pytest` + `7` shared Node core tests (**`545` total automated tests across all 8 repositories**).
+
+Every vulnerability below was a **real gap or post-build catch**, fixed in code and locked down with automated exploit-regression tests:
+
+| Public Repository | CI Workflow Status | Verified Suite |
+|---|---|---|
+| **[Turnstile](https://github.com/LittleJeter/turnstile)** | [![CI](https://github.com/LittleJeter/turnstile/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/turnstile/actions/workflows/ci.yml) | `34/34 pytest` + Ruff + Vite build + `npm audit` |
+| **[Faultline](https://github.com/LittleJeter/faultline)** | [![CI](https://github.com/LittleJeter/faultline/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/faultline/actions/workflows/ci.yml) | `33/33 pytest` + Ruff + Vite build + `npm audit` |
+| **[Hourglass](https://github.com/LittleJeter/hourglass)** | [![CI](https://github.com/LittleJeter/hourglass/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/hourglass/actions/workflows/ci.yml) | `35/35 pytest` + Ruff + Vite build + `npm audit` |
+| **[Casebook](https://github.com/LittleJeter/casebook)** | [![CI](https://github.com/LittleJeter/casebook/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/casebook/actions/workflows/ci.yml) | `37/37 pytest` + Ruff + Vite build + `npm audit` |
+| **[Sieve](https://github.com/LittleJeter/sieve)** | [![CI](https://github.com/LittleJeter/sieve/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/sieve/actions/workflows/ci.yml) | `27/27 pytest` + Ruff + Vite build + `npm audit` |
+| **[Otter Shell](https://github.com/LittleJeter/otter-shell)** | [![CI](https://github.com/LittleJeter/otter-shell/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/otter-shell/actions/workflows/ci.yml) | `54 Vitest` + `6 proxy pytest` + Vite build + `npm audit` |
+| **[PatchGuard Pro](https://github.com/LittleJeter/PatchGuard)** | [![CI](https://github.com/LittleJeter/PatchGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/PatchGuard/actions/workflows/ci.yml) | `38 Vitest` + `27 Rust cargo test` + Vite build + `npm audit` |
 
 ---
 

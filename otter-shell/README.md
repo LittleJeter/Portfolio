@@ -1,5 +1,7 @@
 # Otter Shell
 
+[![CI](https://github.com/LittleJeter/otter-shell/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/otter-shell/actions/workflows/ci.yml)
+
 **A threat-hunt authoring and tracking console — it drafts the hunt query for seven SIEM/EDR
 platforms at once, then tracks that hunt through a lifecycle until someone has actually run it.**
 

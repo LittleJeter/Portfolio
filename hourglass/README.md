@@ -1,5 +1,7 @@
 # Hourglass
 
+[![CI](https://github.com/LittleJeter/hourglass/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/hourglass/actions/workflows/ci.yml)
+
 **A Just-in-Time (JIT) cloud privilege broker and temporal SOC drift monitor — it issues dual-control time-boxed AWS access leases, reconciles CloudTrail API calls against lease windows and scopes, chains every lifecycle transition into a SHA-256 audit ledger, and invalidates lingering STS tokens when sessions run past expiry.**
 
 Static IAM reviews tell you who *could* escalate, and SIEM rules alert on noisy IAM mutations — neither tells an analyst whether a `kms:Decrypt` or `rds:CreateDBSnapshot` call at `23:04 UTC` happened inside an approved 60-minute incident window or **23 minutes after that window closed** on a cached STS credential. Hourglass governs and audits the time dimension of cloud privilege:

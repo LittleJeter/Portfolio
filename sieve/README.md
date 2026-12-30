@@ -1,5 +1,7 @@
 # Sieve
 
+[![CI](https://github.com/LittleJeter/sieve/actions/workflows/ci.yml/badge.svg)](https://github.com/LittleJeter/sieve/actions/workflows/ci.yml)
+
 **A vulnerability, CISA KEV, SSVC, and CycloneDX VEX exposure console — it normalizes and deduplicates Trivy, Grype, and Nessus scans, joins offline CISA KEV and FIRST EPSS snapshots, explains what to fix first through the CISA SSVC decision tree, groups package upgrades by risk removed, simulates edge WAF virtual patches, and enforces dual-control expiring risk acceptance.**
 
 Every vulnerability analyst gets asked the same question after a weekly scan: *"The scanner says we have 1,200 Criticals and Highs. Which ones do we actually fix this week, who owns them, and why?"* Sorting by CVSS alone floods engineering teams with unreachable base-image libraries while an actively exploited CVSS 7.5 sits unpatched on a VPN gateway. Sieve filters raw scanner volume down to an explainable action list:
