@@ -10,7 +10,7 @@ Every vulnerability analyst gets asked the same question after a weekly scan: *"
 - **Simulates What-If WAF Virtual Patches & Shadow-Host Classification.** Lets analysts inspect all 14 inventoried hosts, reclassify `unknown` shadow assets, or simulate adding/removing an edge WAF virtual patch (`CF-WAF-942190`) to watch `Act ↔ Attend` recalculate live.
 - **Tracks scan-to-scan drift & exports CycloneDX 1.5 VEX.** Compares consecutive scans into **Regressed**, **New**, **Fixed**, and **Persisting**, enforces **dual-control expiring risk acceptance** (`1–180` days), validates **10 YAML prioritization policies** (`SV-POL-001`..`010`), and exports **CycloneDX 1.5 VEX (`code_not_reachable` / `protected_at_perimeter` / `exploitable`)**, **Jira CSV**, **Markdown**, and **JSON**.
 
-> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite console (`27/27` `pytest` passing, `0` Ruff errors). Source repository (`LittleJeter/sieve`) is private — happy to walk through it. See also **[`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
+> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite console (`27/27` `pytest` passing, `0` Ruff errors). **Source:** [github.com/LittleJeter/sieve](https://github.com/LittleJeter/sieve) — including [`SECURITY_AUDIT.md`](https://github.com/LittleJeter/sieve/blob/main/SECURITY_AUDIT.md). See also **[`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
 
 ---
 

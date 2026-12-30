@@ -10,7 +10,7 @@ Static IAM reviews tell you who *could* escalate, and SIEM rules alert on noisy 
 - **Maintains a SHA-256 hash-chained ledger & replay-protected `HMAC-SHA256` webhooks.** Every lease transition links to `prev_hash` (`GET /api/v1/audit/verify` pinpoints out-of-band SQLite tampering at the exact sequence number), and ChatOps/SOAR webhook payloads sign `v0:<timestamp>:<raw_body>` with a 300-second replay window.
 - **Audits Zero-Standing-Privilege (ZSP) migration.** Flags IAM roles that still allow standing human bypass around the broker and generates Before/After `AssumeRolePolicyDocument` JSON and Terraform HCL diffs.
 
-> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite console (`35/35` `pytest` passing, `0` Ruff errors). Source repository (`LittleJeter/hourglass`) is private — happy to walk through it. See also **[`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
+> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite console (`35/35` `pytest` passing, `0` Ruff errors). **Source:** [github.com/LittleJeter/hourglass](https://github.com/LittleJeter/hourglass) — including [`SECURITY_AUDIT.md`](https://github.com/LittleJeter/hourglass/blob/main/SECURITY_AUDIT.md). See also **[`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
 
 ---
 

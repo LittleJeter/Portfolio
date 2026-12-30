@@ -10,7 +10,7 @@ Every federated cloud compromise crosses an identity boundary: an attacker phish
 - **Scores IAM blast radius without inventing data.** Traverses `User → Okta Group → Assumable AWS Role → IAM Policy → Crown-Jewel Resource` via BFS — and labels unmapped actors **Unknown**, never `0`.
 - **Contains and restores in dry-run mode.** Revoking Okta/STS sessions, attaching an IAM explicit-deny quarantine policy, or disabling static access keys mutates local graph state, prints POSIX-escaped AWS CLI / Okta REST commands, and can be reversed via **Lift Quarantine**.
 
-> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite console (`34/34` `pytest` passing, `0` Ruff errors). Source repository (`LittleJeter/turnstile`) is private — happy to walk through it. See also the cross-suite **[Post-Build AppSec Audit (`SECURITY_AUDIT.md`)](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
+> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite console (`34/34` `pytest` passing, `0` Ruff errors). **Source:** [github.com/LittleJeter/turnstile](https://github.com/LittleJeter/turnstile) — including [`SECURITY_AUDIT.md`](https://github.com/LittleJeter/turnstile/blob/main/SECURITY_AUDIT.md). See also the cross-suite **[Post-Build AppSec Audit (`SECURITY_AUDIT.md`)](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
 
 ---
 

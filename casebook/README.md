@@ -10,7 +10,7 @@ During a phishing investigation, Tier 1 and Tier 2 analysts normally bounce acro
 - **Enriches IP ownership (WHOIS/ASN/CIDR), hunts fleet blast radius & tracks `MTTD`/`MTTC`.** Resolves external IPs and SMTP hops to organization owner, ASN, RIR, geolocation, PTR, and plain-English takeaways; sweeps fleet mailboxes/endpoints for sibling hits; and provides an on-demand **Quick-Decode & Defang Scratchpad**.
 - **Seals evidence in a SHA-256 Chain-of-Custody Locker & exports STIX 2.1.** Defangs every external indicator by default (`hxxps://`, `[.]`), generates prioritized Analyst Action Playbooks (with *"Common Analyst Mistake to Avoid"* callouts), enforces expiry dates on false-positive tuning rules, and exports **Markdown DFIR Post-Mortems** and **STIX 2.1 JSON bundles**.
 
-> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite workbench (`37/37` `pytest` passing, `0` Ruff errors). Source repository (`LittleJeter/casebook`) is private — happy to walk through it. See also **[`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
+> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite workbench (`37/37` `pytest` passing, `0` Ruff errors). **Source:** [github.com/LittleJeter/casebook](https://github.com/LittleJeter/casebook) — including [`SECURITY_AUDIT.md`](https://github.com/LittleJeter/casebook/blob/main/SECURITY_AUDIT.md). See also **[`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
 
 ---
 

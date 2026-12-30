@@ -11,7 +11,7 @@ Preventive IAM scanners list over-permissive policies without telling you whethe
 - **Audits every principal against an intended role contract.** Compares **In-Contract (Expected)** vs. **Excess / Unapproved Additions** vs. **Clipped by Guardrail** permissions across 7 role archetypes, flags structural anomalies (inline policies on group-managed users, dormant `*:*` policy versions, 90+ day stale keys), and ships an interactive **"Can Principal X Do Y?"** policy simulator.
 - **Proves patches instead of templating strings.** Clicking **Verify Patch** or **Verify Trim** applies the proposed IAM JSON / Terraform diff to a deep-copied snapshot in memory and re-runs the graph solver to prove the path disappears.
 
-> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite workbench (`33/33` `pytest` passing, `0` Ruff errors). Source repository (`LittleJeter/faultline`) is private — happy to walk through it. See also **[`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
+> **Portfolio project.** Standalone FastAPI + React 19 + PostgreSQL/SQLite workbench (`33/33` `pytest` passing, `0` Ruff errors). **Source:** [github.com/LittleJeter/faultline](https://github.com/LittleJeter/faultline) — including [`SECURITY_AUDIT.md`](https://github.com/LittleJeter/faultline/blob/main/SECURITY_AUDIT.md). See also **[`SECURITY_AUDIT.md`](../SECURITY_AUDIT.md)** and **[Suite Architecture Overview](../cloud-soc-suite/)**.
 
 ---
 

@@ -44,7 +44,7 @@ patch an app it has no package mapping for — it says so on the row rather than
 > screenshots come from the development mock rather than a real package manager, and the Windows
 > and Linux code paths have only ever been compiled by CI, not run.
 >
-> **Source:** the repository is private — happy to walk through it.
+> **Source:** [github.com/LittleJeter/PatchGuard](https://github.com/LittleJeter/PatchGuard) — including [`SECURITY_AUDIT.md`](https://github.com/LittleJeter/PatchGuard/blob/main/SECURITY_AUDIT.md).
 
 ---
 
